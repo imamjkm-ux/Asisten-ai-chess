@@ -1,39 +1,51 @@
-# JKM CHESS ASSISTANT
+# JKM CHESS ASSISTANT — V2
 
-Web app latihan dan analisis catur dengan tampilan gaming. Dapat di-host gratis di GitHub Pages.
+Gaming-style chess training and position-review web app with a draggable in-page floating assistant and Stockfish UCI Web Worker integration.
 
-## Fitur
-- Papan catur interaktif (klik bidak lalu kotak tujuan).
-- Input FEN untuk memuat posisi.
-- Editor bidak untuk menyusun posisi latihan.
-- Undo, reset, kosongkan papan, dan putar papan.
-- Analisis posisi melalui Lichess Cloud Eval, menampilkan evaluasi dan hingga 3 variasi kandidat.
-- Riwayat langkah.
+## Important platform distinction
+- The floating bubble in this project floats **inside this web page** only.
+- A normal website cannot draw an Android system overlay over other apps.
+- Cross-app overlay requires a separate Android-native Kotlin app, user-granted `SYSTEM_ALERT_WINDOW` permission, and a compliant foreground service. This repository does not implement Android overlay.
+- No screen recording, OCR of other apps, or hidden capture is implemented.
 
-## Jalankan lokal
-Buka `index.html` di browser dengan koneksi internet. Untuk hasil paling konsisten, jalankan melalui server lokal atau GitHub Pages.
+## Engine
+The app starts a same-origin Blob bootstrap worker that imports the configured Stockfish browser worker script (default URL is in Settings), and points Emscripten's `locateFile` at the matching `.wasm` beside that script. It speaks UCI (`uci`, `isready`, `setoption`, `position fen`, `go depth`, `stop`) and parses `info` / `bestmove`. MultiPV, depth, asynchronous analysis, stop and repeat are wired.
 
-## Deploy ke GitHub Pages
-1. Buat repository baru, misalnya `jkm-chess-assistant`.
-2. Ekstrak ZIP ini.
-3. Upload `index.html`, `style.css`, `app.js`, dan `README.md` ke root repository.
-4. Buka **Settings → Pages**.
-5. Pada **Build and deployment**, pilih **Deploy from a branch**.
-6. Pilih branch `main`, folder `/ (root)`, lalu **Save**.
-7. Tunggu proses deployment. Situs akan tersedia di `https://USERNAME.github.io/jkm-chess-assistant/`.
+**CDN compatibility note:** Stockfish package filenames can change between releases. The default worker URL is a suggested Stockfish 17.1 lite single-thread browser build path; if the CDN responds 404 or worker startup fails, replace it in Settings with a verified Stockfish browser worker `.js` URL that loads its companion `.wasm` from the same package path. The worker script must be directly constructible with `new Worker(url)` and support UCI messages. For production, pin and self-host the matching `.js` and `.wasm` files from the official Stockfish web distribution rather than relying on a mutable CDN.
 
-## Catatan teknis
-- `chess.js` dimuat dari cdnjs untuk aturan, legal moves, dan FEN.
-- Analisis memakai endpoint publik Lichess Cloud Eval. Ini layanan cloud, bukan Stockfish lokal yang berjalan di perangkat.
-- Cloud Eval hanya mengembalikan posisi yang tersedia dalam cache. Jika posisi belum tersedia, aplikasi akan memberi pesan dan tidak mengarang rekomendasi.
-- Koneksi internet diperlukan untuk library dan analisis.
-- Gunakan sebagai alat belajar, latihan, dan evaluasi setelah pertandingan atau pada permainan yang mengizinkan bantuan engine. Jangan gunakan untuk memperoleh bantuan tersembunyi dalam pertandingan yang melarangnya.
+The app does not silently fall back to a guessed move. If the engine worker fails, it reports an error.
 
-## Struktur
-```
-jkm-chess-assistant/
-├── index.html
-├── style.css
-├── app.js
-└── README.md
-```
+## Features
+- Interactive internal chessboard, legal move selection, undo and reset.
+- FEN and PGN import using chess.js validation.
+- Manual piece editor for custom training positions.
+- Stockfish UCI Web Worker; adjustable depth and MultiPV.
+- Evaluation score, principal variations, candidate lines and a rough win-probability estimate (heuristic, not calibrated).
+- Draggable in-page floating assistant.
+- PWA manifest and service worker for app-shell caching.
+
+## GitHub Pages deployment
+1. Create a public GitHub repository, e.g. `jkm-chess-assistant`.
+2. Upload all files from this folder to the repository root.
+3. Open **Settings → Pages**.
+4. Choose **Deploy from a branch**, branch `main`, folder `/ (root)`, then Save.
+5. Open the Pages URL after deployment.
+6. Use HTTPS (GitHub Pages provides it) because service workers require a secure context.
+
+## Local development
+Serve the folder using any static HTTP server. Do not rely on `file://` for service worker/PWA behavior.
+
+## Validation / known limitations
+- FEN/PGN parsing and legal move generation are delegated to chess.js 0.10.3.
+- Actual engine output requires a compatible Stockfish WASM worker and its matching WASM asset to load successfully. Browser/CDN compatibility varies; verify the selected build in the target browser.
+- Win probability is a simple display heuristic based on centipawn evaluation, not a tournament-grade probability model.
+- Blunder/mistake classification is not claimed in this version: reliable classification needs storing pre-move and post-move engine evaluations at comparable depth and time settings.
+- Board-image recognition is not implemented. Users can load FEN/PGN or construct positions manually.
+- Cross-app Android overlay is not implemented in this web repository.
+- Use for training, review, and games where engine assistance is allowed. Do not use hidden assistance in games that prohibit it.
+
+## Files
+- `index.html` — UI structure
+- `style.css` — responsive gaming UI
+- `app.js` — chess board, UCI engine integration, floating in-page bubble
+- `manifest.webmanifest` / `sw.js` — PWA shell

@@ -2,53 +2,62 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090d18"><meta name="description" content="JKM Chess Assistant — ruang latihan dan analisis catur dengan engine.">
+<meta name="theme-color" content="#080d18"><meta name="description" content="JKM Chess Assistant — Stockfish-powered chess training and analysis.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
 <title>JKM CHESS ASSISTANT</title>
-<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="bg-glow"></div>
+<div class="ambient"></div>
 <header class="topbar">
-  <a class="brand" href="#"><span class="brand-mark">♞</span><span>JKM <b>CHESS</b><small>ASSISTANT / TRAINING LAB</small></span></a>
-  <div class="top-actions"><span class="status-dot"></span><span id="engineStatus">ENGINE SIAP</span><button id="themeBtn" class="icon-btn" title="Ganti orientasi papan">⇅</button></div>
+ <a class="brand" href="#"><span class="brand-icon">♞</span><span><b>JKM CHESS</b><small>FLOATING AI • TRAINING LAB</small></span></a>
+ <div class="header-right"><span class="engine-led" id="headerLed"></span><span id="headerStatus">ENGINE OFFLINE</span><button id="settingsOpen" class="square-btn" aria-label="Pengaturan">⚙</button></div>
 </header>
-<main class="layout">
-  <section class="main-panel">
-    <div class="section-head"><div><div class="eyebrow">TACTICAL TRAINING SYSTEM</div><h1>Chess Analysis <span>Lab</span></h1><p>Susun posisi, jalankan analisis, lalu pelajari variasi terbaik.</p></div><span class="live-pill">● TRAINING MODE</span></div>
-    <div class="board-shell">
-      <div class="board-top"><span>BLACK</span><span id="turnLabel">GILIRAN PUTIH</span></div>
-      <div class="board-wrap"><div id="rankLabels" class="rank-labels"></div><div id="board" class="board" aria-label="Papan catur"></div><div id="fileLabels" class="file-labels"></div></div>
-      <div class="board-bottom"><span>WHITE</span><span id="fenShort">POSISI AWAL</span></div>
-    </div>
-    <div class="board-controls">
-      <button id="undoBtn" class="btn secondary">↶ Undo</button><button id="resetBtn" class="btn secondary">Reset</button><button id="flipBtn" class="btn secondary">⇅ Putar papan</button><button id="clearBtn" class="btn danger">Kosongkan</button>
-    </div>
-    <div class="move-entry card">
-      <div class="card-title">POSISI & LANGKAH</div>
-      <label for="fenInput">Masukkan FEN (opsional)</label>
-      <div class="input-row"><input id="fenInput" spellcheck="false" placeholder="Tempel FEN posisi catur..."><button id="loadFenBtn" class="btn accent">Muat FEN</button></div>
-      <div class="hint">Pilih bidak lalu pilih kotak tujuan. Untuk menyusun posisi khusus, gunakan editor bidak di bawah.</div>
-      <div class="editor-row"><label for="pieceSelect">Editor bidak</label><select id="pieceSelect"><option value="">Nonaktif</option><option value="wK">Raja putih</option><option value="wQ">Ratu putih</option><option value="wR">Benteng putih</option><option value="wB">Gajah putih</option><option value="wN">Kuda putih</option><option value="wP">Pion putih</option><option value="bK">Raja hitam</option><option value="bQ">Ratu hitam</option><option value="bR">Benteng hitam</option><option value="bB">Gajah hitam</option><option value="bN">Kuda hitam</option><option value="bP">Pion hitam</option><option value="erase">Hapus bidak</option></select><span class="hint">Editor untuk latihan posisi.</span></div>
-    </div>
+<main class="app">
+ <section class="workspace">
+  <div class="intro"><div><div class="eyebrow">TACTICAL ANALYSIS SYSTEM</div><h1>Chess <em>Command Center</em></h1><p>Analisis posisi dengan Stockfish WASM langsung di browser.</p></div><span class="training-chip">● TRAINING / REVIEW</span></div>
+  <section class="board-card">
+   <div class="board-caption"><span>BLACK SIDE</span><span id="turnText">WHITE TO MOVE</span></div>
+   <div class="board-area"><div id="ranks" class="ranks"></div><div id="board" class="board" role="grid" aria-label="Papan catur"></div><div id="files" class="files"></div></div>
+   <div class="board-caption bottom"><span>WHITE SIDE</span><span id="moveCount">START POSITION</span></div>
   </section>
-  <aside class="side-panel">
-    <div class="engine-card card">
-      <div class="engine-head"><div><div class="eyebrow">ANALYSIS CORE</div><h2>Engine <span>Console</span></h2></div><span class="engine-icon">✦</span></div>
-      <div class="engine-meta"><span class="status-dot"></span><span id="engineMode">CLOUD ENGINE READY</span><span class="tag">STRONG</span></div>
-      <div class="eval-box"><div><small>EVALUASI POSISI</small><strong id="evalScore">—</strong></div><div class="eval-bar"><span id="evalBar"></span></div><small id="evalLabel">Belum dianalisis</small></div>
-      <button id="analyzeBtn" class="btn analyze">▶ ANALISIS POSISI</button>
-      <div class="progress hidden" id="progress"><span></span></div>
-      <div class="card-title spaced">REKOMENDASI LATIHAN</div>
-      <div id="bestMove" class="best-move"><span class="move-placeholder">Jalankan analisis untuk melihat rekomendasi.</span></div>
-      <div class="card-title spaced">VARIASI KANDIDAT</div>
-      <div id="lines" class="lines"><div class="empty-line">Belum ada variasi.</div></div>
-      <div class="engine-foot">Analisis posisi untuk belajar dan evaluasi. Gunakan rekomendasi di luar pertandingan yang melarang bantuan engine.</div>
-    </div>
-    <div class="card history-card"><div class="card-title">RIWAYAT LANGKAH</div><div id="moveHistory" class="move-history">Belum ada langkah.</div></div>
-  </aside>
+  <div class="tools">
+   <button id="undo" class="btn muted">↶ Undo</button><button id="reset" class="btn muted">Reset</button><button id="flip" class="btn muted">⇅ Putar</button><button id="analyze" class="btn primary">▶ ANALISIS STOCKFISH</button>
+  </div>
+  <section class="card import-card">
+   <div class="section-label">POSITION INPUT</div>
+   <div class="input-grid"><label>FEN<input id="fen" placeholder="Paste FEN position"></label><button id="loadFen" class="btn cyan">Muat FEN</button></div>
+   <div class="input-grid"><label>PGN<textarea id="pgn" rows="2" placeholder="Paste PGN game"></textarea></label><button id="loadPgn" class="btn cyan">Muat PGN</button></div>
+   <div class="editor-line"><label>Editor bidak<select id="editor"><option value="">Nonaktif</option><option value="wK">♔ Raja putih</option><option value="wQ">♕ Ratu putih</option><option value="wR">♖ Benteng putih</option><option value="wB">♗ Gajah putih</option><option value="wN">♘ Kuda putih</option><option value="wP">♙ Pion putih</option><option value="bK">♚ Raja hitam</option><option value="bQ">♛ Ratu hitam</option><option value="bR">♜ Benteng hitam</option><option value="bB">♝ Gajah hitam</option><option value="bN">♞ Kuda hitam</option><option value="bP">♟ Pion hitam</option><option value="erase">Hapus</option></select></label><span class="subtle">Pilih bidak, lalu sentuh kotak papan.</span></div>
+  </section>
+  <section class="card history"><div class="section-label">MOVE HISTORY</div><div id="historyText" class="history-text">Belum ada langkah.</div></section>
+ </section>
+ <aside class="sidebar">
+  <section class="card engine-card">
+   <div class="engine-heading"><div><div class="eyebrow">ENGINE CORE</div><h2>Stockfish <i>Analysis</i></h2></div><span class="engine-symbol">✦</span></div>
+   <div class="engine-state"><span class="engine-led" id="engineLed"></span><span id="engineState">Menunggu engine</span><span class="version">WASM</span></div>
+   <div class="eval-panel"><div class="eval-top"><span>POSITION EVALUATION</span><strong id="eval">—</strong></div><div class="eval-track"><div id="evalFill"></div></div><small id="evalText">Belum dianalisis</small><div class="win-row"><span>Estimasi peluang menang</span><b id="winProb">—</b></div></div>
+   <button id="startEngine" class="btn primary full">⏻ AKTIFKAN ENGINE</button>
+   <div class="progress hidden" id="progress"><span></span></div>
+   <div class="engine-controls">
+    <label>Depth <select id="depth"><option>12</option><option selected>18</option><option>22</option><option>26</option><option>30</option></select></label>
+    <label>MultiPV <select id="multipv"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+   </div>
+   <div class="analysis-actions"><button id="stop" class="btn muted" disabled>■ Stop</button><button id="reanalyze" class="btn cyan">↻ Ulangi</button></div>
+   <div class="section-label gap-top">BEST MOVE</div><div id="best" class="best-box"><span class="subtle">Aktifkan engine lalu analisis posisi.</span></div>
+   <div class="section-label gap-top">ALTERNATIVE LINES</div><div id="lines" class="lines"><div class="subtle">Belum ada variasi.</div></div>
+   <div class="section-label gap-top">THREAT / POSITION NOTES</div><div id="threat" class="notes">Catatan ancaman muncul setelah analisis.</div>
+   <div class="depth-note" id="depthNote">Engine belum berjalan.</div>
+  </section>
+  <section class="card privacy"><div class="section-label">PRIVACY & FAIR PLAY</div><p>Posisi dianalisis dari papan internal atau FEN/PGN yang kamu masukkan. Halaman ini tidak merekam layar atau membaca aplikasi lain. Gunakan engine untuk latihan, review, dan pertandingan yang mengizinkan bantuan.</p></section>
+ </aside>
 </main>
-<footer>JKM CHESS ASSISTANT <span>•</span> BUILT FOR BETTER THINKING</footer>
+<button id="bubble" class="bubble" aria-label="Buka panel asisten"><span>♞</span><i></i></button>
+<div id="assistant" class="assistant hidden">
+ <div class="assistant-head"><div><b>JKM FLOATING ASSISTANT</b><small id="bubbleStatus">ENGINE OFFLINE</small></div><button id="assistantClose">×</button></div>
+ <div class="assistant-content"><div class="mini-eval"><span>BEST MOVE</span><b id="miniBest">—</b></div><p id="miniInfo">Panel akses cepat analisis latihan.</p><button id="miniAnalyze" class="btn primary full">ANALISIS POSISI</button></div>
+</div>
+<div id="settings" class="modal hidden"><div class="modal-box"><div class="modal-head"><h3>Engine Settings</h3><button id="settingsClose">×</button></div><p>Engine memakai worker Stockfish WASM yang diunduh dari CDN saat pertama diaktifkan. Koneksi internet diperlukan.</p><label class="setting-label">Worker URL<input id="workerUrl" value="https://cdn.jsdelivr.net/npm/stockfish@17.1.0/bin/stockfish-17.1-lite-single-03e3232.js"></label><p class="subtle">Jika versi CDN berubah, ganti URL ke file worker Stockfish WASM resmi yang kompatibel.</p><button id="saveSettings" class="btn primary full">Simpan pengaturan</button></div></div>
 <div id="toast" class="toast"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-<script src="app.js"></script>
+<footer>JKM CHESS ASSISTANT <span>•</span> THINK DEEPER. PLAY BETTER.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script><script src="app.js"></script>
 </body></html>
