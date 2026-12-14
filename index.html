@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d18"><meta name="description" content="JKM Chess Assistant — ruang latihan dan analisis catur dengan engine.">
+<title>JKM CHESS ASSISTANT</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-glow"></div>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">♞</span><span>JKM <b>CHESS</b><small>ASSISTANT / TRAINING LAB</small></span></a>
+  <div class="top-actions"><span class="status-dot"></span><span id="engineStatus">ENGINE SIAP</span><button id="themeBtn" class="icon-btn" title="Ganti orientasi papan">⇅</button></div>
+</header>
+<main class="layout">
+  <section class="main-panel">
+    <div class="section-head"><div><div class="eyebrow">TACTICAL TRAINING SYSTEM</div><h1>Chess Analysis <span>Lab</span></h1><p>Susun posisi, jalankan analisis, lalu pelajari variasi terbaik.</p></div><span class="live-pill">● TRAINING MODE</span></div>
+    <div class="board-shell">
+      <div class="board-top"><span>BLACK</span><span id="turnLabel">GILIRAN PUTIH</span></div>
+      <div class="board-wrap"><div id="rankLabels" class="rank-labels"></div><div id="board" class="board" aria-label="Papan catur"></div><div id="fileLabels" class="file-labels"></div></div>
+      <div class="board-bottom"><span>WHITE</span><span id="fenShort">POSISI AWAL</span></div>
+    </div>
+    <div class="board-controls">
+      <button id="undoBtn" class="btn secondary">↶ Undo</button><button id="resetBtn" class="btn secondary">Reset</button><button id="flipBtn" class="btn secondary">⇅ Putar papan</button><button id="clearBtn" class="btn danger">Kosongkan</button>
+    </div>
+    <div class="move-entry card">
+      <div class="card-title">POSISI & LANGKAH</div>
+      <label for="fenInput">Masukkan FEN (opsional)</label>
+      <div class="input-row"><input id="fenInput" spellcheck="false" placeholder="Tempel FEN posisi catur..."><button id="loadFenBtn" class="btn accent">Muat FEN</button></div>
+      <div class="hint">Pilih bidak lalu pilih kotak tujuan. Untuk menyusun posisi khusus, gunakan editor bidak di bawah.</div>
+      <div class="editor-row"><label for="pieceSelect">Editor bidak</label><select id="pieceSelect"><option value="">Nonaktif</option><option value="wK">Raja putih</option><option value="wQ">Ratu putih</option><option value="wR">Benteng putih</option><option value="wB">Gajah putih</option><option value="wN">Kuda putih</option><option value="wP">Pion putih</option><option value="bK">Raja hitam</option><option value="bQ">Ratu hitam</option><option value="bR">Benteng hitam</option><option value="bB">Gajah hitam</option><option value="bN">Kuda hitam</option><option value="bP">Pion hitam</option><option value="erase">Hapus bidak</option></select><span class="hint">Editor untuk latihan posisi.</span></div>
+    </div>
+  </section>
+  <aside class="side-panel">
+    <div class="engine-card card">
+      <div class="engine-head"><div><div class="eyebrow">ANALYSIS CORE</div><h2>Engine <span>Console</span></h2></div><span class="engine-icon">✦</span></div>
+      <div class="engine-meta"><span class="status-dot"></span><span id="engineMode">CLOUD ENGINE READY</span><span class="tag">STRONG</span></div>
+      <div class="eval-box"><div><small>EVALUASI POSISI</small><strong id="evalScore">—</strong></div><div class="eval-bar"><span id="evalBar"></span></div><small id="evalLabel">Belum dianalisis</small></div>
+      <button id="analyzeBtn" class="btn analyze">▶ ANALISIS POSISI</button>
+      <div class="progress hidden" id="progress"><span></span></div>
+      <div class="card-title spaced">REKOMENDASI LATIHAN</div>
+      <div id="bestMove" class="best-move"><span class="move-placeholder">Jalankan analisis untuk melihat rekomendasi.</span></div>
+      <div class="card-title spaced">VARIASI KANDIDAT</div>
+      <div id="lines" class="lines"><div class="empty-line">Belum ada variasi.</div></div>
+      <div class="engine-foot">Analisis posisi untuk belajar dan evaluasi. Gunakan rekomendasi di luar pertandingan yang melarang bantuan engine.</div>
+    </div>
+    <div class="card history-card"><div class="card-title">RIWAYAT LANGKAH</div><div id="moveHistory" class="move-history">Belum ada langkah.</div></div>
+  </aside>
+</main>
+<footer>JKM CHESS ASSISTANT <span>•</span> BUILT FOR BETTER THINKING</footer>
+<div id="toast" class="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="app.js"></script>
+</body></html>
